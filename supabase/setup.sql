@@ -58,10 +58,8 @@ delete from public.posts
  where media_url like '%images.unsplash.com%'
     or media_url like '%gtv-videos-bucket%'
     or source in ('Manual Seed', 'Manual Feed', 'TikTok', 'TikTok/Video Feed',
-                  'Instagram', 'Instagram Reels', 'Facebook');
-
--- Reset the made-up vote counts on anything left over
-update public.posts set upvotes = 0 where source = 'Giphy';
+                  'Instagram', 'Instagram Reels', 'Facebook',
+                  'Giphy');  -- old hand-picked GIFs (not sports, fake votes). New ones are saved as 'GIPHY'.
 
 -- 5) Check: list every policy on posts. You should see ONLY
 --    "Public can read posts". Drop any other one that allows insert/update/delete.
