@@ -3,233 +3,703 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ultimate Sports Memes Hub</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Sports Memes Hub — football &amp; basketball memes, GIFs and clips</title>
+  <meta name="description" content="The funniest football and basketball memes, GIFs and video clips — Premier League, La Liga, Greek Super League, NBA and EuroLeague. Filter, vote and share to WhatsApp or Viber.">
+  <meta name="theme-color" content="#09090b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sports Memes Hub">
+  <meta property="og:description" content="Football & basketball memes, GIFs and clips. Vote for the best and share them with your friends.">
+  <meta property="og:url" content="https://krom00xdev.github.io/sportsmem/">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+  <style>
+    :root {
+      --bg: #09090b; --panel: #18181b; --panel-2: #27272a; --line: #27272a; --line-2: #3f3f46;
+      --text: #fafafa; --text-2: #d4d4d8; --muted: #a1a1aa; --dim: #71717a;
+      --accent: #10b981; --accent-strong: #059669; --accent-soft: rgba(16,185,129,.12);
+      --orange: #fb923c; --orange-soft: rgba(251,146,60,.12);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+      font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    button, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .wrap { max-width: 1152px; margin: 0 auto; padding: 0 16px; width: 100%; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line);
+      background: rgba(9,9,11,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 10px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: .06em; color: var(--accent); }
+    h1 a { text-decoration: none; }
+    #item-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 14px; border-top: 1px solid rgba(39,39,42,.8); }
+    .group {
+      display: flex; align-items: center; gap: 2px; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 10px; padding: 3px; overflow-x: auto; max-width: 100%;
+    }
+    .group-label { font-size: 11px; font-weight: 600; color: var(--muted); padding: 0 8px; white-space: nowrap; }
+    .chip {
+      border: 0; background: transparent; padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: background .15s;
+    }
+    .chip:hover { background: var(--panel-2); }
+    .chip[aria-pressed="true"] { background: var(--accent-strong); color: #fff; }
+    .group select {
+      background: transparent; border: 0; font-size: 12px; font-weight: 600; padding: 5px 6px; cursor: pointer; max-width: 170px;
+    }
+    .group select option { background: var(--panel); }
+
+    /* Feed */
+    main { flex: 1; padding: 20px 0 40px; }
+    #feed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+      display: flex; flex-direction: column; transition: border-color .15s, transform .15s;
+    }
+    .card:hover { border-color: var(--line-2); }
+    .thumb {
+      position: relative; height: 260px; background: #000; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; cursor: pointer; border: 0; padding: 0; width: 100%;
+    }
+    .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+    .card:hover .thumb img { transform: scale(1.04); }
+    .badge {
+      position: absolute; left: 8px; bottom: 8px; font-size: 10px; font-weight: 700; text-transform: uppercase;
+      background: rgba(0,0,0,.75); padding: 3px 8px; border-radius: 6px; letter-spacing: .04em;
+    }
+    .play {
+      position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%;
+      background: rgba(0,0,0,.55); display: grid; place-items: center; pointer-events: none; transition: opacity .2s;
+    }
+    .play svg { width: 22px; height: 22px; fill: #fff; margin-left: 3px; }
+    .thumb.playing .play { opacity: 0; }
+    .body { padding: 14px 16px 12px; display: flex; flex-direction: column; flex: 1; gap: 12px; }
+    .title {
+      margin: 0; font-size: 14px; font-weight: 500; color: var(--text-2); cursor: pointer; background: none; border: 0;
+      padding: 0; text-align: left; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .title:hover { color: var(--accent); }
+    .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(39,39,42,.8); }
+    .tag { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; }
+    .tag.soccer { background: var(--accent-soft); color: var(--accent); }
+    .tag.basketball { background: var(--orange-soft); color: var(--orange); }
+    .league { font-size: 11px; color: var(--dim); font-weight: 600; margin-left: 6px; }
+    .src { font-size: 11px; color: var(--dim); font-weight: 600; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+    a.src:hover { color: var(--text-2); text-decoration: underline; }
+    .actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .vote {
+      display: inline-flex; align-items: center; gap: 6px; background: var(--panel-2); border: 1px solid transparent;
+      border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s;
+    }
+    .vote:hover { background: #3f3f46; }
+    .vote[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: rgba(16,185,129,.4); cursor: default; }
+    .share { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--panel-2);
+      border: 0; cursor: pointer; text-decoration: none; transition: background .15s, color .15s;
+    }
+    .icon-btn svg { width: 15px; height: 15px; fill: currentColor; }
+    .icon-btn.wa { color: #34d399; } .icon-btn.wa:hover { background: #059669; color: #fff; }
+    .icon-btn.vb { color: #c084fc; } .icon-btn.vb:hover { background: #7c3aed; color: #fff; }
+    .icon-btn.x  { color: #e4e4e7; } .icon-btn.x:hover  { background: #52525b; color: #fff; }
+    .icon-btn.cp { color: #d4d4d8; } .icon-btn.cp:hover { background: #059669; color: #fff; }
+
+    /* States */
+    .state { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 70px 0; }
+    .state button { margin-top: 12px; }
+    .btn {
+      background: var(--panel); border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 22px;
+      font-weight: 600; cursor: pointer; font-size: 14px;
+    }
+    .btn:hover { background: var(--panel-2); }
+    #load-more-wrap { text-align: center; margin-top: 28px; min-height: 44px; }
+    .skeleton { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); height: 400px; animation: pulse 1.4s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .45; } }
+
+    /* Modal */
+    #media-modal {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.92); display: none;
+      flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+    }
+    #media-modal.open { display: flex; }
+    .modal-stage {
+      position: relative; max-width: 960px; width: 100%; max-height: 78vh; display: flex; align-items: center; justify-content: center;
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    }
+    #modal-content { display: flex; align-items: center; justify-content: center; width: 100%; padding: 8px; }
+    #modal-content img, #modal-content video { max-height: 74vh; max-width: 100%; width: auto; object-fit: contain; border-radius: 8px; }
+    #modal-title { color: var(--text-2); margin: 14px 0 4px; text-align: center; font-size: 17px; font-weight: 500; max-width: 720px; }
+    #modal-meta { font-size: 12px; color: var(--dim); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    #modal-meta a { color: var(--muted); }
+    .modal-btn {
+      position: absolute; background: rgba(24,24,27,.85); border: 1px solid var(--line-2); color: var(--text-2);
+      width: 44px; height: 44px; border-radius: 50%; font-size: 22px; cursor: pointer; display: grid; place-items: center; z-index: 2;
+    }
+    .modal-btn:hover { color: #fff; background: var(--panel-2); }
+    #modal-close { top: 16px; right: 16px; font-size: 28px; }
+    #modal-prev { left: 16px; top: 50%; transform: translateY(-50%); }
+    #modal-next { right: 16px; top: 50%; transform: translateY(-50%); }
+    @media (max-width: 640px) { #modal-prev, #modal-next { top: auto; bottom: 16px; transform: none; } }
+
+    /* Toast */
+    #toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 60; background: var(--accent-strong); color: #fff;
+      padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+      opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: none; }
+    #toast.error { background: #b91c1c; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 12px; padding: 22px 0; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: space-between; align-items: center; }
+    footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); text-decoration: underline; }
+    .powered { font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+    #about { max-width: 720px; color: var(--muted); font-size: 13px; margin: 0 auto; padding: 0 16px 24px; display: none; }
+    #about.open { display: block; }
+    #about h2 { color: var(--text); font-size: 15px; margin: 0 0 6px; }
+
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
 </head>
-<body class="bg-zinc-950 text-white min-h-screen flex flex-col">
-  
-  <!-- Header & Control Panel -->
-  <header class="border-b border-zinc-800 p-4 sticky top-0 bg-zinc-950/95 backdrop-blur z-20 shadow-md">
-    <div class="max-w-6xl mx-auto flex flex-col gap-4">
-      
-      <!-- Top Row: Title & Status -->
-      <div class="flex justify-between items-center">
-        <h1 class="text-xl font-extrabold tracking-wider text-emerald-400 flex items-center gap-2">⚽🏀 SPORTS MEMES HUB</h1>
-        <span id="item-count" class="text-xs text-zinc-400 font-medium">Loading items...</span>
+<body>
+
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <h1><a href="./">⚽🏀 SPORTS MEMES HUB</a></h1>
+        <span id="item-count" aria-live="polite">Loading…</span>
       </div>
 
-      <!-- Filter Controls Bar -->
-      <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-zinc-800/80 text-sm">
-        
-        <!-- Sport Filter -->
-        <div class="flex items-center gap-1 bg-zinc-900 p-1 rounded-lg border border-zinc-800">
-          <span class="text-xs text-zinc-400 px-2 font-semibold">Sport:</span>
-          <button onclick="setFilter('sport', 'all')" id="f-sport-all" class="px-3 py-1 bg-emerald-600 rounded text-xs font-semibold transition">All</button>
-          <button onclick="setFilter('sport', 'soccer')" id="f-sport-soccer" class="px-3 py-1 hover:bg-zinc-800 rounded text-xs font-semibold transition">Football ⚽</button>
-          <button onclick="setFilter('sport', 'basketball')" id="f-sport-basketball" class="px-3 py-1 hover:bg-zinc-800 rounded text-xs font-semibold transition">Basketball 🏀</button>
+      <div class="controls" role="toolbar" aria-label="Filters">
+        <div class="group" role="group" aria-label="Sort">
+          <span class="group-label">Sort:</span>
+          <button class="chip" data-filter="sort" data-value="new">🆕 Newest</button>
+          <button class="chip" data-filter="sort" data-value="trending">🔥 Trending</button>
+          <button class="chip" data-filter="sort" data-value="top">🏆 Top</button>
         </div>
 
-        <!-- Media Type Filter -->
-        <div class="flex items-center gap-1 bg-zinc-900 p-1 rounded-lg border border-zinc-800">
-          <span class="text-xs text-zinc-400 px-2 font-semibold">Type:</span>
-          <button onclick="setFilter('type', 'all')" id="f-type-all" class="px-3 py-1 bg-emerald-600 rounded text-xs font-semibold transition">All</button>
-          <button onclick="setFilter('type', 'image')" id="f-type-image" class="px-3 py-1 hover:bg-zinc-800 rounded text-xs font-semibold transition">Picture</button>
-          <button onclick="setFilter('type', 'gif')" id="f-type-gif" class="px-3 py-1 hover:bg-zinc-800 rounded text-xs font-semibold transition">GIF</button>
-          <button onclick="setFilter('type', 'video')" id="f-type-video" class="px-3 py-1 hover:bg-zinc-800 rounded text-xs font-semibold transition">Video</button>
+        <div class="group" role="group" aria-label="Sport">
+          <span class="group-label">Sport:</span>
+          <button class="chip" data-filter="sport" data-value="all">All</button>
+          <button class="chip" data-filter="sport" data-value="soccer">Football ⚽</button>
+          <button class="chip" data-filter="sport" data-value="basketball">Basketball 🏀</button>
         </div>
 
-        <!-- Country Filter -->
-        <div class="flex items-center gap-1 bg-zinc-900 p-1 rounded-lg border border-zinc-800">
-          <span class="text-xs text-zinc-400 px-2 font-semibold">Country:</span>
-          <button onclick="setFilter('country', 'all')" id="f-country-all" class="px-3 py-1 bg-emerald-600 rounded text-xs font-semibold transition">All</button>
-          <button onclick="setFilter('country', 'GB')" id="f-country-GB" class="px-3 py-1 hover:bg-zinc-800 rounded text-xs font-semibold transition">UK 🇬🇧</button>
-          <button onclick="setFilter('country', 'US')" id="f-country-US" class="px-3 py-1 hover:bg-zinc-800 rounded text-xs font-semibold transition">US 🇺🇸</button>
-          <button onclick="setFilter('country', 'ES')" id="f-country-ES" class="px-3 py-1 hover:bg-zinc-800 rounded text-xs font-semibold transition">ES 🇪🇸</button>
+        <div class="group" role="group" aria-label="Media type">
+          <span class="group-label">Type:</span>
+          <button class="chip" data-filter="type" data-value="all">All</button>
+          <button class="chip" data-filter="type" data-value="image">Picture</button>
+          <button class="chip" data-filter="type" data-value="gif">GIF</button>
+          <button class="chip" data-filter="type" data-value="video">Video</button>
         </div>
 
+        <div class="group" role="group" aria-label="Country">
+          <span class="group-label">Country:</span>
+          <button class="chip" data-filter="country" data-value="all">All</button>
+          <button class="chip" data-filter="country" data-value="GR" aria-label="Greece">🇬🇷 GR</button>
+          <button class="chip" data-filter="country" data-value="GB" aria-label="United Kingdom">🇬🇧 UK</button>
+          <button class="chip" data-filter="country" data-value="ES" aria-label="Spain">🇪🇸 ES</button>
+          <button class="chip" data-filter="country" data-value="US" aria-label="United States">🇺🇸 US</button>
+          <button class="chip" data-filter="country" data-value="EU" aria-label="Europe">🇪🇺 EU</button>
+        </div>
+
+        <div class="group">
+          <label class="group-label" for="f-league">League:</label>
+          <select id="f-league">
+            <option value="all">All leagues</option>
+          </select>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- Feed Grid Container -->
-  <main class="max-w-6xl mx-auto p-4 flex-grow w-full">
-    <div id="loading" class="text-center py-20 text-zinc-400 animate-pulse">Loading live media from Supabase...</div>
-    <div id="feed-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"></div>
+  <main class="wrap">
+    <div id="feed-grid" aria-live="polite"></div>
+    <div id="load-more-wrap"></div>
   </main>
 
-  <!-- Fullscreen Preview Modal -->
-  <div id="media-modal" class="fixed inset-0 bg-black/90 z-50 hidden flex-col items-center justify-center p-4">
-    <button onclick="closeModal()" class="absolute top-6 right-6 text-zinc-400 hover:text-white text-3xl font-bold bg-zinc-900/80 px-3 py-1.5 rounded-full">&times;</button>
-    <div class="max-w-4xl max-h-[80vh] w-full flex items-center justify-center overflow-hidden rounded-xl bg-zinc-900 border border-zinc-800">
-      <div id="modal-content" class="w-full flex items-center justify-center p-2"></div>
+  <section id="about" aria-labelledby="about-title">
+    <h2 id="about-title">About Sports Memes Hub</h2>
+    <p>A free collection of the funniest football and basketball memes, GIFs and clips, gathered automatically every few hours from GIPHY, Tenor and Reddit sports communities. Every post links back to where it came from, and all rights belong to the original creators.</p>
+    <p>If you made something shown here and want it removed or credited differently, use the <a href="https://github.com/krom00xdev/sportsmem/issues/new?title=Removal%20request&labels=takedown" target="_blank" rel="noopener">removal request form</a> and it will be taken down.</p>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <nav>
+        <a href="#about" id="about-link">About</a>
+        <a href="https://github.com/krom00xdev/sportsmem/issues/new?title=Removal%20request&labels=takedown" target="_blank" rel="noopener">Report / removal request</a>
+        <a href="https://github.com/krom00xdev/sportsmem" target="_blank" rel="noopener">Source code</a>
+      </nav>
+      <span>GIFs <span class="powered">Powered by GIPHY</span> · Tenor · Reddit — © original creators</span>
     </div>
-    <p id="modal-title" class="text-zinc-200 mt-4 text-center font-medium max-w-xl text-lg"></p>
+  </footer>
+
+  <!-- Fullscreen viewer -->
+  <div id="media-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button id="modal-close" class="modal-btn" aria-label="Close">&times;</button>
+    <button id="modal-prev" class="modal-btn" aria-label="Previous meme">‹</button>
+    <button id="modal-next" class="modal-btn" aria-label="Next meme">›</button>
+    <div class="modal-stage"><div id="modal-content"></div></div>
+    <p id="modal-title"></p>
+    <div id="modal-meta"></div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-6 right-6 bg-emerald-600 text-white px-4 py-2 rounded-lg shadow-lg hidden z-50 text-sm font-medium transition">Link copied to clipboard!</div>
+  <div id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Supabase Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+  (() => {
+    'use strict';
+
+    // ----- Config -----------------------------------------------------------
+    // The publishable key is meant to be public. supabase/setup.sql makes sure
+    // it can only READ posts (plus +1 an upvote), never edit or delete them.
     const SUPABASE_URL = 'https://ayfkiofamrnnsmerfcpf.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_67CCvUlVyJCJukihrXheHg_CNCiP5VM';
-    
-    window.sbClient = window.sbClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-    
-    let activeFilters = { sport: 'all', type: 'all', country: 'all' };
-    let allPosts = [];
+    const PAGE_SIZE = 18;
+    const TRENDING_DAYS = 7;
+    const SPORT_LABEL = { soccer: 'Football', basketball: 'Basketball' };
+    const FALLBACK_IMG = 'data:image/svg+xml,' + encodeURIComponent(
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260'><rect width='400' height='260' fill='#18181b'/>" +
+      "<text x='200' y='140' text-anchor='middle' font-family='sans-serif' font-size='16' fill='#71717a'>Media unavailable</text></svg>");
 
-    async function fetchMemes() {
-      const loading = document.getElementById('loading');
-      loading.style.display = 'block';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-      const { data, error } = await window.sbClient.from('posts').select('*').order('created_at', { ascending: false });
-      loading.style.display = 'none';
+    // ----- State ------------------------------------------------------------
+    const DEFAULTS = { sort: 'new', sport: 'all', type: 'all', country: 'all', league: 'all' };
+    const filters = { ...DEFAULTS };
+    let posts = [];          // posts currently loaded (in display order)
+    let total = 0;           // total matching posts on the server
+    let loading = false;
+    let requestId = 0;       // ignore stale responses when filters change fast
+    let modalIndex = -1;
+
+    const $ = (id) => document.getElementById(id);
+    const grid = $('feed-grid');
+    const loadMoreWrap = $('load-more-wrap');
+
+    // ----- Small helpers ----------------------------------------------------
+    function el(tag, attrs = {}, ...children) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v == null || v === false) continue;
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = v;
+        else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+        else node.setAttribute(k, v === true ? '' : v);
+      }
+      for (const c of children) if (c != null) node.append(c);
+      return node;
+    }
+
+    function svgIcon(path) {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', path);
+      svg.append(p);
+      return svg;
+    }
+
+    // Only allow real web links for media — blocks javascript: and other tricks
+    function safeUrl(u) {
+      try {
+        const url = new URL(u);
+        return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+      } catch { return null; }
+    }
+
+    const isVideo = (p) => p.type === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(p.media_url || '');
+    const postLink = (p) => `${location.origin}${location.pathname}?id=${encodeURIComponent(p.id)}`;
+    const fmt = (n) => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n || 0);
+
+    let toastTimer;
+    function toast(msg, isError = false) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.toggle('error', isError);
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // Votes are remembered per browser so one person can't spam +1
+    const VOTE_KEY = 'sportsmem_votes';
+    function getVotes() { try { return new Set(JSON.parse(localStorage.getItem(VOTE_KEY) || '[]')); } catch { return new Set(); } }
+    function saveVote(id) { try { const v = getVotes(); v.add(id); localStorage.setItem(VOTE_KEY, JSON.stringify([...v])); } catch {} }
+    let votes = getVotes();
+
+    // ----- URL <-> filters --------------------------------------------------
+    function readUrl() {
+      const q = new URLSearchParams(location.search);
+      for (const k of Object.keys(DEFAULTS)) if (q.get(k)) filters[k] = q.get(k);
+    }
+    function writeUrl() {
+      const q = new URLSearchParams();
+      for (const [k, v] of Object.entries(filters)) if (v !== DEFAULTS[k]) q.set(k, v);
+      if (modalIndex >= 0 && posts[modalIndex]) q.set('id', posts[modalIndex].id);
+      const s = q.toString();
+      history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
+    }
+
+    function syncFilterUI() {
+      document.querySelectorAll('.chip[data-filter]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(filters[b.dataset.filter] === b.dataset.value));
+      });
+      $('f-league').value = filters.league;
+    }
+
+    // ----- Data -------------------------------------------------------------
+    function buildQuery(from) {
+      let q = sb.from('posts').select('*', { count: 'exact' });
+      if (filters.sport !== 'all')   q = q.eq('sport', filters.sport);
+      if (filters.type !== 'all')    q = q.eq('type', filters.type);
+      if (filters.country !== 'all') q = q.eq('country_code', filters.country);
+      if (filters.league !== 'all')  q = q.eq('competition', filters.league);
+
+      if (filters.sort === 'top') {
+        q = q.order('upvotes', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
+      } else if (filters.sort === 'trending') {
+        const since = new Date(Date.now() - TRENDING_DAYS * 864e5).toISOString();
+        q = q.gte('created_at', since).order('upvotes', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
+      } else {
+        q = q.order('created_at', { ascending: false });
+      }
+      return q.order('id').range(from, from + PAGE_SIZE - 1);
+    }
+
+    async function loadPage(reset) {
+      if (loading && !reset) return;
+      const myId = ++requestId;
+      loading = true;
+
+      if (reset) {
+        posts = [];
+        total = 0;
+        grid.replaceChildren(...Array.from({ length: 6 }, () => el('div', { class: 'skeleton', 'aria-hidden': 'true' })));
+        loadMoreWrap.replaceChildren();
+        $('item-count').textContent = 'Loading…';
+      } else {
+        loadMoreWrap.replaceChildren(el('span', { class: 'group-label', text: 'Loading more…' }));
+      }
+
+      const { data, error, count } = await buildQuery(posts.length);
+      if (myId !== requestId) return; // a newer request replaced this one
+      loading = false;
 
       if (error) {
-        document.getElementById('feed-grid').innerHTML = `<p class="text-red-500 col-span-full text-center">Failed to load media: ${error.message}</p>`;
+        console.error(error);
+        const retry = el('button', { class: 'btn', text: 'Try again', onclick: () => loadPage(reset) });
+        const msg = el('div', { class: 'state' }, el('p', { text: "Couldn't load memes right now. Check your connection and try again." }), retry);
+        if (reset) grid.replaceChildren(msg); else loadMoreWrap.replaceChildren(retry);
+        $('item-count').textContent = '';
         return;
       }
 
-      allPosts = data || [];
-      applyFilters();
-    }
+      if (reset) grid.replaceChildren();
+      total = count ?? 0;
+      const start = posts.length;
+      posts.push(...(data || []));
+      grid.append(...(data || []).map((p, i) => renderCard(p, start + i)));
 
-    function setFilter(category, value) {
-      activeFilters[category] = value;
-      
-      // Update UI button highlights
-      ['all', 'soccer', 'basketball', 'image', 'gif', 'video', 'GB', 'US', 'ES'].forEach(val => {
-        const btn = document.getElementById(`f-${category}-${val}`);
-        if (btn) {
-          if (val === value) {
-            btn.className = "px-3 py-1 bg-emerald-600 rounded text-xs font-semibold transition";
-          } else {
-            btn.className = "px-3 py-1 hover:bg-zinc-800 rounded text-xs font-semibold transition";
-          }
-        }
-      });
-
-      applyFilters();
-    }
-
-    function applyFilters() {
-      const grid = document.getElementById('feed-grid');
-      
-      const filtered = allPosts.filter(post => {
-        if (activeFilters.sport !== 'all' && post.sport !== activeFilters.sport) return false;
-        if (activeFilters.type !== 'all' && post.type !== activeFilters.type) return false;
-        if (activeFilters.country !== 'all' && post.country_code !== activeFilters.country) return false;
-        return true;
-      });
-
-      document.getElementById('item-count').innerText = `Showing ${filtered.length} items`;
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '<p class="text-zinc-500 col-span-full text-center py-20">No items match your filter criteria.</p>';
-        return;
+      if (posts.length === 0) {
+        const msg = filters.sort === 'trending'
+          ? `Nothing trending in the last ${TRENDING_DAYS} days for these filters.`
+          : 'No memes match these filters yet.';
+        grid.replaceChildren(el('div', { class: 'state' }, el('p', { text: msg }),
+          el('button', { class: 'btn', text: 'Clear filters', onclick: () => { Object.assign(filters, DEFAULTS); refresh(); } })));
       }
 
-      grid.innerHTML = filtered.map(post => {
-        const isVideo = post.type === 'video' || post.media_url.endsWith('.mp4');
-        let mediaHtml = '';
-        
-        if (isVideo) {
-          mediaHtml = `<video src="${post.media_url}" class="w-full h-full object-cover pointer-events-none" muted playsinline preload="metadata"></video>`;
-        } else {
-          mediaHtml = `<img src="${post.media_url}" alt="${post.title || 'Meme'}" class="w-full h-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=400&q=80'">`;
-        }
-
-        const safeTitle = (post.title || 'Sports Meme').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-        const safeUrl = post.media_url;
-        const shareText = encodeURIComponent(`Check out this sports meme: ${post.title || ''} ${safeUrl}`);
-
-        return `
-          <div class="group bg-zinc-900 rounded-xl overflow-hidden border border-zinc-800 flex flex-col shadow-lg hover:border-zinc-700 transition">
-            <div onclick="openModal('${safeUrl}', '${safeTitle}', '${post.type}')" class="h-64 bg-zinc-950 flex items-center justify-center overflow-hidden relative cursor-pointer">
-              ${mediaHtml}
-              <span class="absolute bottom-2 left-2 text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-black/75 text-white backdrop-blur">
-                ${post.type || 'image'} ${post.country_code ? '• ' + post.country_code : ''}
-              </span>
-            </div>
-
-            <div class="p-4 flex flex-col flex-grow justify-between">
-              <h3 onclick="openModal('${safeUrl}', '${safeTitle}', '${post.type}')" class="text-sm font-medium text-zinc-200 mb-3 line-clamp-2 cursor-pointer hover:text-emerald-400 transition">${post.title || 'Untitled'}</h3>
-              
-              <div class="flex flex-col gap-3 mt-auto pt-3 border-t border-zinc-800/80">
-                <div class="flex justify-between items-center">
-                  <span class="text-xs uppercase px-2 py-0.5 rounded font-bold ${post.sport === 'soccer' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-orange-500/10 text-orange-400'}">${post.sport || 'sport'}</span>
-                  <span class="text-xs text-zinc-500 font-semibold">${post.source ? 'via ' + post.source : ''}</span>
-                </div>
-
-                <!-- Forward Toolbar -->
-                <div class="flex items-center justify-between pt-2 border-t border-zinc-800/40 text-xs">
-                  <span class="text-zinc-400 font-medium">Forward to:</span>
-                  <div class="flex items-center gap-2">
-                    <!-- WhatsApp -->
-                    <a href="https://api.whatsapp.com/send?text=${shareText}" target="_blank" title="Share on WhatsApp" class="p-1.5 bg-zinc-800 hover:bg-emerald-600 rounded-full transition text-emerald-400 hover:text-white">
-                      <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></path></svg>
-                    </a>
-                    <!-- Viber -->
-                    <a href="viber://forward?text=${shareText}" title="Share on Viber" class="p-1.5 bg-zinc-800 hover:bg-purple-600 rounded-full transition text-purple-400 hover:text-white">
-                      <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12c0 2.11.65 4.07 1.76 5.69L2.35 21.65l4.08-1.35c1.58.98 3.49 1.55 5.56 1.55 5.52 0 9.99-4.48 9.99-10S17.51 2 11.99 2zm5.72 13.52c-.22.61-1.27 1.15-1.76 1.22-.45.06-1.02.11-3.29-.79-2.81-1.12-4.63-4.01-4.77-4.2-.14-.19-1.13-1.5-1.13-2.86 0-1.36.71-2.03.96-2.31.25-.28.55-.35.73-.35.18 0 .36.01.52.02.17.01.4-.06.63.48.23.55.79 1.93.86 2.07.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.3.29-.13.57.17.28.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.13.65-.08.18-.21.77-.9 1-1.21.23-.31.45-.26.75-.15.3.11 1.9.9 2.23 1.06.33.16.55.24.63.37.08.13.08.75-.14 1.36z"/></path></svg>
-                    </a>
-                    <!-- Twitter / X -->
-                    <a href="https://twitter.com/intent/tweet?text=${shareText}" target="_blank" title="Share on X" class="p-1.5 bg-zinc-800 hover:bg-sky-600 rounded-full transition text-sky-400 hover:text-white">
-                      <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></path></svg>
-                    </a>
-                    <!-- Copy Link -->
-                    <button onclick="copyToClipboard('${safeUrl}')" title="Copy Link" class="p-1.5 bg-zinc-800 hover:bg-emerald-600 rounded-full transition text-zinc-300 hover:text-white">
-                      <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0-2-.9-2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></path></svg>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      $('item-count').textContent = total ? `Showing ${posts.length} of ${total}` : '';
+      renderLoadMore();
     }
 
-    function openModal(url, title, type) {
-      const modal = document.getElementById('media-modal');
-      const content = document.getElementById('modal-content');
-      const titleEl = document.getElementById('modal-title');
-
-      if (type === 'video' || url.endsWith('.mp4')) {
-        content.innerHTML = `<video src="${url}" class="max-h-[75vh] w-auto rounded" controls autoplay playsinline></video>`;
+    function renderLoadMore() {
+      if (posts.length < total) {
+        loadMoreWrap.replaceChildren(el('button', { class: 'btn', id: 'load-more', text: 'Load more', onclick: () => loadPage(false) }));
       } else {
-        content.innerHTML = `<img src="${url}" alt="${title}" class="max-h-[75vh] w-auto object-contain rounded">`;
+        loadMoreWrap.replaceChildren();
       }
-      
-      titleEl.innerText = title;
-      modal.style.display = 'flex';
+    }
+
+    // Infinite scroll: load the next page when the bottom comes into view
+    new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && !loading && posts.length < total) loadPage(false);
+    }, { rootMargin: '600px' }).observe(loadMoreWrap);
+
+    async function loadLeagues() {
+      const { data, error } = await sb.from('posts').select('competition').not('competition', 'is', null).limit(1000);
+      if (error || !data) return;
+      const names = [...new Set(data.map((r) => r.competition).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      const sel = $('f-league');
+      for (const n of names) sel.append(el('option', { value: n, text: n }));
+      if (filters.league !== 'all' && !names.includes(filters.league)) sel.append(el('option', { value: filters.league, text: filters.league }));
+      sel.value = filters.league;
+    }
+
+    function refresh() {
+      syncFilterUI();
+      writeUrl();
+      loadPage(true);
+    }
+
+    // ----- Rendering --------------------------------------------------------
+    const ICONS = {
+      play: 'M8 5v14l11-7z',
+      up: 'M12 4l-8 8h5v8h6v-8h5z',
+      wa: 'M.057 24l1.687-6.163A11.867 11.867 0 01.157 11.89C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z',
+      vb: 'M11.4 0C9.473.028 5.333.344 3.02 2.467 1.302 4.187.696 6.7.633 9.817.57 12.933.488 18.776 6.12 20.36h.003l-.004 2.416s-.037.977.61 1.177c.777.242 1.234-.5 1.98-1.302.407-.44.972-1.084 1.397-1.58 3.85.326 6.812-.416 7.15-.525.776-.252 5.176-.816 5.892-6.657.74-6.02-.36-9.83-2.34-11.546-.596-.55-3.006-2.3-8.375-2.323 0 0-.395-.025-1.037-.017zm.058 1.693c.545-.004.88.017.88.017 4.542.02 6.717 1.388 7.222 1.846 1.675 1.435 2.53 4.868 1.906 9.897v.002c-.604 4.878-4.174 5.184-4.832 5.395-.28.09-2.882.737-6.153.524 0 0-2.436 2.94-3.197 3.704-.12.12-.26.167-.352.144-.13-.033-.166-.188-.165-.414l.02-4.018c-4.762-1.32-4.485-6.292-4.43-8.895.054-2.604.543-4.738 1.996-6.173 1.96-1.773 5.474-2.018 7.11-2.03zm.38 2.602a.304.304 0 00-.004.607c1.624.01 2.946.537 4.028 1.592 1.073 1.046 1.62 2.468 1.633 4.334a.304.304 0 00.608-.004c-.014-1.984-.618-3.596-1.816-4.764-1.19-1.16-2.692-1.753-4.447-1.765zm-3.96.695a.98.98 0 00-.616.117l-.01.002c-.43.247-.816.562-1.146.932-.002.004-.006.004-.008.008-.267.323-.42.638-.46.948a.596.596 0 00-.007.14c0 .137.02.27.065.4l.013.01c.135.48.473 1.276 1.205 2.604.42.768.903 1.5 1.446 2.186.27.344.56.673.87.984l.132.132c.31.308.64.6.984.87.686.543 1.418 1.027 2.186 1.447 1.328.733 2.126 1.07 2.604 1.206l.01.014a1.275 1.275 0 00.54.055c.31-.036.627-.19.948-.46.004 0 .003-.002.008-.005.37-.33.683-.72.93-1.148l.003-.01c.225-.432.15-.842-.18-1.12-.004 0-.698-.58-1.037-.83-.36-.255-.73-.492-1.113-.71-.51-.285-1.032-.106-1.248.174l-.447.564c-.23.283-.657.246-.657.246-3.12-.796-3.955-3.955-3.955-3.955s-.037-.426.248-.656l.563-.448c.277-.215.456-.737.17-1.248a11.5 11.5 0 00-.71-1.115 28.5 28.5 0 00-.83-1.035.82.82 0 00-.502-.297zm4.49.88a.303.303 0 00-.018.606c1.16.085 2.017.466 2.645 1.15.63.688.93 1.524.906 2.57a.306.306 0 00.597.013c.028-1.2-.334-2.207-1.054-2.992-.732-.8-1.734-1.245-3.03-1.34a.322.322 0 00-.046-.007zm.416 1.42a.304.304 0 00-.037.606c1.13.06 1.663.63 1.727 1.833a.304.304 0 00.606-.03c-.078-1.48-.893-2.33-2.264-2.406a.396.396 0 00-.032-.003z',
+      x: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z',
+      link: 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z',
+      share: 'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0021 5a3 3 0 10-5.91.7L8.04 9.81A2.99 2.99 0 003 12a3 3 0 005.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1018 16.08z',
+    };
+
+    function mediaNode(p, inModal) {
+      const src = safeUrl(p.media_url);
+      if (!src) return el('img', { src: FALLBACK_IMG, alt: '' });
+      if (isVideo(p)) {
+        const v = inModal
+          ? el('video', { src, controls: true, autoplay: true, playsinline: true, loop: true })
+          : el('video', { src, muted: true, loop: true, playsinline: true, preload: 'metadata', 'aria-hidden': 'true' });
+        if (!inModal) v.muted = true; // the property (not just the attribute) is what lets browsers autoplay
+        return v;
+      }
+      const img = el('img', { src, alt: p.title || 'Sports meme', loading: inModal ? 'eager' : 'lazy', decoding: 'async' });
+      img.addEventListener('error', () => { img.src = FALLBACK_IMG; }, { once: true });
+      return img;
+    }
+
+    function shareButtons(p) {
+      const link = postLink(p);
+      const text = `${p.title || 'Sports meme'} 😂 ${link}`;
+      const btns = [
+        el('a', { class: 'icon-btn wa', href: `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, target: '_blank', rel: 'noopener', title: 'Share on WhatsApp', 'aria-label': 'Share on WhatsApp' }, svgIcon(ICONS.wa)),
+        el('a', { class: 'icon-btn vb', href: `viber://forward?text=${encodeURIComponent(text)}`, title: 'Share on Viber', 'aria-label': 'Share on Viber' }, svgIcon(ICONS.vb)),
+        el('a', { class: 'icon-btn x', href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(p.title || 'Sports meme')}&url=${encodeURIComponent(link)}`, target: '_blank', rel: 'noopener', title: 'Share on X', 'aria-label': 'Share on X' }, svgIcon(ICONS.x)),
+        el('button', { class: 'icon-btn cp', title: 'Copy link', 'aria-label': 'Copy link', onclick: () => copyLink(link) }, svgIcon(ICONS.link)),
+      ];
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        btns.push(el('button', { class: 'icon-btn cp', title: 'More…', 'aria-label': 'More share options',
+          onclick: () => navigator.share({ title: p.title || 'Sports meme', url: link }).catch(() => {}) }, svgIcon(ICONS.share)));
+      }
+      return el('div', { class: 'share' }, ...btns);
+    }
+
+    function voteButton(p) {
+      const voted = votes.has(p.id);
+      const count = el('span', { text: fmt(p.upvotes) });
+      const btn = el('button', {
+        class: 'vote', 'aria-pressed': String(voted),
+        'aria-label': voted ? 'You upvoted this' : 'Upvote', title: voted ? 'You upvoted this' : 'Upvote',
+      }, svgIcon(ICONS.up), count);
+      btn.querySelector('svg').style.cssText = 'width:14px;height:14px;fill:currentColor';
+      btn.addEventListener('click', () => upvote(p, btn, count));
+      return btn;
+    }
+
+    async function upvote(p, btn, countEl) {
+      if (votes.has(p.id)) return;
+      votes.add(p.id);
+      p.upvotes = (p.upvotes || 0) + 1;
+      countEl.textContent = fmt(p.upvotes);
+      btn.setAttribute('aria-pressed', 'true');
+
+      const { data, error } = await sb.rpc('increment_upvote', { post_id: p.id });
+      if (error) {
+        votes.delete(p.id);
+        p.upvotes -= 1;
+        countEl.textContent = fmt(p.upvotes);
+        btn.setAttribute('aria-pressed', 'false');
+        console.error(error);
+        return toast("Couldn't save your vote. Try again later.", true);
+      }
+      saveVote(p.id);
+      if (typeof data === 'number') { p.upvotes = data; countEl.textContent = fmt(data); }
+    }
+
+    function renderCard(p, index) {
+      const video = isVideo(p);
+      const thumb = el('button', { class: 'thumb', 'aria-label': `Open: ${p.title || 'meme'}`, onclick: () => openModal(index) },
+        mediaNode(p, false),
+        video ? el('span', { class: 'play', 'aria-hidden': 'true' }, svgIcon(ICONS.play)) : null,
+        el('span', { class: 'badge', text: [p.type || 'image', p.country_code].filter(Boolean).join(' • ') }),
+      );
+      if (video) attachVideoPreview(thumb);
+
+      const srcUrl = safeUrl(p.source_url);
+      const source = p.source
+        ? (srcUrl
+            ? el('a', { class: 'src', href: srcUrl, target: '_blank', rel: 'noopener nofollow', title: 'View original', text: `via ${p.source} ↗` })
+            : el('span', { class: 'src', text: `via ${p.source}` }))
+        : el('span');
+
+      return el('article', { class: 'card' },
+        thumb,
+        el('div', { class: 'body' },
+          el('button', { class: 'title', text: p.title || 'Untitled', onclick: () => openModal(index) }),
+          el('div', { class: 'meta' },
+            el('span', {},
+              el('span', { class: `tag ${p.sport === 'basketball' ? 'basketball' : 'soccer'}`, text: SPORT_LABEL[p.sport] || p.sport || 'Sport' }),
+              p.competition && p.competition !== 'Global' ? el('span', { class: 'league', text: p.competition }) : null),
+            source),
+          el('div', { class: 'actions' }, voteButton(p), shareButtons(p)),
+        ),
+      );
+    }
+
+    // Videos play silently on hover (desktop) or when mostly on screen (phones)
+    const touch = matchMedia('(hover: none)').matches;
+    const videoObserver = touch ? new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const v = e.target.querySelector('video');
+        if (e.intersectionRatio > 0.7) { v.play().catch(() => {}); e.target.classList.add('playing'); }
+        else { v.pause(); e.target.classList.remove('playing'); }
+      }
+    }, { threshold: [0, 0.7] }) : null;
+
+    function attachVideoPreview(thumb) {
+      const v = thumb.querySelector('video');
+      if (!v) return;
+      if (videoObserver) return videoObserver.observe(thumb);
+      thumb.addEventListener('mouseenter', () => { v.play().then(() => thumb.classList.add('playing')).catch(() => {}); });
+      thumb.addEventListener('mouseleave', () => { v.pause(); thumb.classList.remove('playing'); });
+    }
+
+    // ----- Modal ------------------------------------------------------------
+    const modal = $('media-modal');
+    let lastFocus = null;
+
+    function openModal(index, standalonePost) {
+      const p = standalonePost || posts[index];
+      if (!p) return;
+      modalIndex = standalonePost ? -1 : index;
+      if (!modal.classList.contains('open')) lastFocus = document.activeElement;
+
+      $('modal-content').replaceChildren(mediaNode(p, true));
+      $('modal-title').textContent = p.title || 'Untitled';
+
+      const srcUrl = safeUrl(p.source_url);
+      $('modal-meta').replaceChildren(
+        el('span', { text: [SPORT_LABEL[p.sport] || p.sport, p.competition, p.source && `via ${p.source}`].filter(Boolean).join(' · ') }),
+        srcUrl ? el('a', { href: srcUrl, target: '_blank', rel: 'noopener nofollow', text: 'View original ↗' }) : null,
+        voteButton(p),
+        shareButtons(p),
+      );
+
+      $('modal-prev').hidden = modalIndex <= 0;
+      $('modal-next').hidden = modalIndex < 0 || (modalIndex >= posts.length - 1 && posts.length >= total);
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      $('modal-close').focus();
+
+      const q = new URLSearchParams(location.search);
+      q.set('id', p.id);
+      history.replaceState(null, '', location.pathname + '?' + q.toString());
     }
 
     function closeModal() {
-      const modal = document.getElementById('media-modal');
-      const content = document.getElementById('modal-content');
-      modal.style.display = 'none';
-      content.innerHTML = ''; 
+      modal.classList.remove('open');
+      $('modal-content').replaceChildren(); // stops video
+      document.body.style.overflow = '';
+      modalIndex = -1;
+      writeUrl();
+      if (lastFocus) lastFocus.focus();
     }
 
-    function copyToClipboard(text) {
-      navigator.clipboard.writeText(text).then(() => {
-        const toast = document.getElementById('toast');
-        toast.style.display = 'block';
-        setTimeout(() => { toast.style.display = 'none'; }, 2000);
-      });
+    async function step(dir) {
+      if (modalIndex < 0) return;
+      const next = modalIndex + dir;
+      if (next < 0) return;
+      if (next >= posts.length) {
+        if (posts.length >= total) return;
+        await loadPage(false);
+      }
+      if (posts[next]) openModal(next);
     }
 
-    window.onclick = function(event) {
-      const modal = document.getElementById('media-modal');
-      if (event.target === modal) {
-        closeModal();
+    $('modal-close').addEventListener('click', closeModal);
+    $('modal-prev').addEventListener('click', () => step(-1));
+    $('modal-next').addEventListener('click', () => step(1));
+    modal.addEventListener('click', (e) => { if (e.target === modal || e.target.classList.contains('modal-stage')) closeModal(); });
+    document.addEventListener('keydown', (e) => {
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') closeModal();
+      else if (e.key === 'ArrowRight') step(1);
+      else if (e.key === 'ArrowLeft') step(-1);
+    });
+
+    // Swipe left/right on phones
+    let touchX = null;
+    modal.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+    modal.addEventListener('touchend', (e) => {
+      if (touchX == null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
+    });
+
+    // ----- Copy link --------------------------------------------------------
+    async function copyLink(link) {
+      try {
+        await navigator.clipboard.writeText(link);
+        toast('Link copied to clipboard!');
+      } catch {
+        window.prompt('Copy this link:', link);
       }
     }
 
-    fetchMemes();
+    // ----- Wire up filters --------------------------------------------------
+    document.querySelectorAll('.chip[data-filter]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (filters[b.dataset.filter] === b.dataset.value) return;
+        filters[b.dataset.filter] = b.dataset.value;
+        refresh();
+      });
+    });
+    $('f-league').addEventListener('change', (e) => { filters.league = e.target.value; refresh(); });
+
+    $('about-link').addEventListener('click', (e) => {
+      e.preventDefault();
+      const about = $('about');
+      about.classList.toggle('open');
+      if (about.classList.contains('open')) about.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // ----- Start ------------------------------------------------------------
+    async function start() {
+      readUrl();
+      syncFilterUI();
+      loadLeagues();
+
+      // Shared link (?id=...) → open that meme straight away
+      const sharedId = new URLSearchParams(location.search).get('id');
+      if (sharedId) {
+        const { data } = await sb.from('posts').select('*').eq('id', sharedId).maybeSingle();
+        if (data) openModal(-1, data);
+        else toast('That meme is no longer available.', true);
+      }
+
+      await loadPage(true);
+    }
+
+    start();
+  })();
   </script>
 </body>
 </html>
