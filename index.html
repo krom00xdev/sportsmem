@@ -71,6 +71,7 @@
 
   <!-- Supabase Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+  <script src="embeds.js"></script>
   <script>
     const SUPABASE_URL = 'https://lbfzexqgfqrosjtzquia.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_nv3Na20JYq2qcJXZ0nbslA_3jukltF2';
@@ -141,8 +142,11 @@
       visiblePosts = filtered;
       grid.innerHTML = filtered.map((post, index) => {
         let mediaHtml = '';
-        
-        if (isVideo(post)) {
+        const embed = embedOf(post.media_url);
+
+        if (embed) {
+          mediaHtml = embedCard(embed);
+        } else if (isVideo(post)) {
           mediaHtml = `<video src="${esc(post.media_url)}" class="w-full h-full object-cover pointer-events-none" muted playsinline preload="metadata"></video>`;
         } else {
           mediaHtml = `<img src="${esc(post.media_url)}" alt="${esc(post.title || 'Meme')}" class="w-full h-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=400&q=80'">`;
@@ -204,7 +208,8 @@
       const content = document.getElementById('modal-content');
       const titleEl = document.getElementById('modal-title');
 
-      content.innerHTML = isVideo(post)
+      const embed = embedOf(post.media_url);
+      content.innerHTML = embed ? embedPlayer(embed) : isVideo(post)
         ? `<video src="${url}" class="max-h-[75vh] w-auto rounded" controls autoplay playsinline></video>`
         : `<img src="${url}" alt="${esc(post.title)}" class="max-h-[75vh] w-auto object-contain rounded">`;
 
