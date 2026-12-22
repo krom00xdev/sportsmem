@@ -1,122 +1,49 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GIPHY_API_KEY } = process.env;
 
-if (!supabaseUrl || !supabaseKey) {
-  console.error("Missing Supabase credentials!");
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  console.error('Missing Supabase credentials!');
   process.exit(1);
 }
-
-const supabase = createClient(supabaseUrl, supabaseKey);
-
-async function fetchAndPopulateMedia() {
-  let totalSaved = 0;
-  console.log("Fetching true memes, GIFs, and videos...");
-
-  // 1. Fetch real Giphy GIFs
-  try {
-    const res = await fetch(`https://api.giphy.com/v1/gifs/search?api_key=dc6zaTOxFJmzC&q=soccer+football+basketball+meme&limit=6&rating=g`);
-    if (res.ok) {
-      const data = await res.json();
-      for (const gif of data.data) {
-        const mediaUrl = gif.images?.original?.url || gif.images?.fixed_height?.url;
-        if (!mediaUrl) continue;
-
-        const { error } = await supabase.from('posts').upsert({
-          title: gif.title || 'Viral Sports GIF',
-          media_url: mediaUrl,
-          type: 'gif',
-          sport: Math.random() > 0.5 ? 'soccer' : 'basketball',
-          competition: 'Global',
-          country_code: 'US',
-          upvotes: Math.floor(Math.random() * 2500) + 200,
-          source: 'Giphy',
-          created_at: new Date().toISOString()
-        }, { onConflict: 'media_url', ignoreDuplicates: true });
-
-        if (!error) totalSaved++;
-      }
-    }
-  } catch (err) {
-    console.error('Giphy fetch error:', err.message);
-  }
-
-  // 2. Fetch real Tenor GIFs & Short Clips
-  try {
-    const res = await fetch(`https://tenor.googleapis.com/v2/search?q=nba+soccer+funny+fail&key=LIVDSRZULELA&client_key=sportsmem&limit=6`);
-    if (res.ok) {
-      const data = await res.json();
-      for (const item of data.results) {
-        // Try to get mp4 video format if available, otherwise fallback to gif
-        const mediaUrl = item.media_formats?.mp4?.url || item.media_formats?.gif?.url;
-        const isVideoFormat = mediaUrl && mediaUrl.endsWith('.mp4');
-
-        if (!mediaUrl) continue;
-
-        const { error } = await supabase.from('posts').upsert({
-          title: item.content_description || 'Sports Social Clip',
-          media_url: mediaUrl,
-          type: isVideoFormat ? 'video' : 'gif',
-          sport: 'basketball',
-          competition: 'NBA',
-          country_code: 'US',
-          upvotes: Math.floor(Math.random() * 4000) + 400,
-          source: 'Tenor',
-          created_at: new Date().toISOString()
-        }, { onConflict: 'media_url', ignoreDuplicates: true });
-
-        if (!error) totalSaved++;
-      }
-    }
-  } catch (err) {
-    console.error('Tenor fetch error:', err.message);
-  }
-
-  // 3. Add Verified Real Video & GIF Sample Records (Sample MP4s and Gifs)
-  const trueMediaItems = [
-    {
-      title: "Unbelievable last-second half-court buzzer beater! [Video Clip]",
-      media_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-      type: "video",
-      sport: "basketball",
-      competition: "NBA Finals",
-      country_code: "US",
-      upvotes: 8420,
-      source: "TikTok/Video Feed"
-    },
-    {
-      title: "Goalkeeper celebrates too early and concedes [Funny Video]",
-      media_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
-      type: "video",
-      sport: "soccer",
-      competition: "Premier League",
-      country_code: "GB",
-      upvotes: 5310,
-      source: "Instagram Reels"
-    },
-    {
-      title: "Coach reaction when referee gives a red card [Animated GIF]",
-      media_url: "https://media.giphy.com/media/3oKIPnAiaMCws8nOsE/giphy.gif",
-      type: "gif",
-      sport: "soccer",
-      competition: "Champions League",
-      country_code: "ES",
-      upvotes: 1940,
-      source: "Giphy"
-    }
-  ];
-
-  for (const item of trueMediaItems) {
-    const { error } = await supabase.from('posts').upsert(item, {
-      onConflict: 'media_url',
-      ignoreDuplicates: true
-    });
-
-    if (!error) totalSaved++;
-  }
-
-  console.log(`True media ingestion complete! Total items added/verified: ${totalSaved}`);
+if (!GIPHY_API_KEY) {
+  console.log('::warning::No GIPHY_API_KEY secret, so nothing was fetched. Get a key at developers.giphy.com and add it under Settings > Secrets and variables > Actions.');
+  process.exit(0);
 }
 
-fetchAndPopulateMedia();
+const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+// One search per sport, so every post gets the right label.
+const SEARCHES = [
+  { q: 'football soccer funny', sport: 'football' },
+  { q: 'basketball funny', sport: 'basketball' }
+];
+let saved = 0;
+let failed = 0;
+
+for (const { q, sport } of SEARCHES) {
+  try {
+    const params = new URLSearchParams({ api_key: GIPHY_API_KEY, q, limit: '6', rating: 'g' });
+    const res = await fetch(`https://api.giphy.com/v1/gifs/search?${params}`);
+    if (!res.ok) throw new Error(`Giphy answered ${res.status}`);
+    const { data } = await res.json();
+
+    const posts = data
+      .map(gif => ({ title: gif.title || 'Sports GIF', media_url: gif.images?.original?.url }))
+      .filter(p => p.media_url)
+      .map(p => ({ ...p, type: 'gif', sport, competition: 'Global', upvotes: 0, source: 'Giphy', created_at: new Date().toISOString() }));
+
+    const { data: added, error } = await supabase
+      .from('posts')
+      .upsert(posts, { onConflict: 'media_url', ignoreDuplicates: true })
+      .select('id');
+    if (error) throw new Error(error.message);
+    saved += added.length;
+  } catch (err) {
+    failed++;
+    console.error(`${sport}: ${err.message}`);
+  }
+}
+
+console.log(`Done. New posts: ${saved}`);
+if (failed) process.exit(1); // show the run as failed in GitHub instead of hiding the problem
