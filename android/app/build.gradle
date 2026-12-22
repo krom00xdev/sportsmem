@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'io.github.krom00xdev.sportsmem'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.krom00xdev.sportsmem'
+        minSdk 29
+        targetSdk 36
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName "1.0.${versionCode}"
+    }
+    // The meme maker itself lives in /maker, shared with the website.
+    sourceSets.main.assets.srcDirs = ['../../maker']
+    signingConfigs {
+        // Test builds only. Keeping one key lets each new test APK install over the last one.
+        // It is public, so never use it for the Play Store.
+        debug { storeFile file('test.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' }
+    }
+    buildTypes { debug { applicationIdSuffix '.test' } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

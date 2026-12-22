@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="grass">#1F7A3D</color>
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/grass</item>
+        <item name="android:statusBarColor">@color/grass</item>
+        <item name="android:navigationBarColor">@color/grass</item>
+        <item name="android:colorAccent">@color/grass</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

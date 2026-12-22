@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#1F7A3D">
+<title>sportsmem meme maker</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="home" class="screen">
+  <header class="home-head">
+    <h1 data-t="title"></h1>
+    <button id="lang" class="plain"></button>
+  </header>
+  <div class="starts">
+    <button id="pick" class="start photo" data-t="photo"></button>
+    <button id="resume" class="start" data-t="resume" hidden></button>
+  </div>
+  <div id="grid" class="grid"></div>
+</main>
+
+<main id="editor" class="screen" hidden>
+  <header class="bar">
+    <button id="back" class="icon" data-l="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="undo" class="icon" data-l="undo"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
+    <span class="grow"></span>
+    <button id="save" class="act" data-t="save"></button>
+    <button id="share" class="act card-yellow" data-t="share"></button>
+  </header>
+  <div id="stage"><canvas id="cv" width="1080" height="1080" tabindex="0" data-l="canvas"></canvas></div>
+  <section id="panel">
+    <p id="hint" data-t="hint"></p>
+    <div id="editText" hidden>
+      <div class="row">
+        <textarea id="txt" rows="1" data-l="txt"></textarea>
+        <button id="done" class="act" data-t="done"></button>
+      </div>
+      <div class="row scroll" id="styles"></div>
+      <div class="row scroll" id="colors"></div>
+    </div>
+    <div id="editItem" class="row" hidden>
+      <input id="size" type="range" min="0.25" max="3" step="0.01" data-l="size">
+      <button id="copy" class="act" data-t="copy"></button>
+      <button id="del" class="act card-red" data-t="del"></button>
+    </div>
+    <div id="stickers" class="row wrap" hidden></div>
+    <nav id="tools" class="tools">
+      <button id="addText" data-t="addText"></button>
+      <button id="addSticker" data-t="addSticker" aria-expanded="false"></button>
+      <button id="whiteBar" data-t="whiteBar" aria-pressed="false"></button>
+      <button id="sign" data-t="sign" aria-pressed="true"></button>
+    </nav>
+  </section>
+</main>
+<input id="file" type="file" accept="image/*" hidden>
+<div id="toast" role="status"></div>
+<script src="templates.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

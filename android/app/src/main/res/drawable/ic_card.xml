@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A laughing yellow card -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:rotation="9" android:pivotX="54" android:pivotY="54">
+        <path android:fillColor="#FFD21F" android:strokeColor="#14231B" android:strokeWidth="3" android:pathData="M40,29h28a4,4 0,0 1,4 4v42a4,4 0,0 1,-4 4h-28a4,4 0,0 1,-4 -4v-42a4,4 0,0 1,4 -4z" />
+        <path android:strokeColor="#14231B" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M42,43l6,4l-6,4M66,43l-6,4l6,4" />
+        <path android:fillColor="#FFFFFF" android:strokeColor="#14231B" android:strokeWidth="3" android:strokeLineJoin="round" android:pathData="M42,57h24q-1,13 -12,13t-12,-13z" />
+    </group>
+</vector>
